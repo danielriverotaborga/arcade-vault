@@ -15,4 +15,12 @@ https://github.com/Klerith/fernando-skills
 npx skills@latest add Klerith/fernando-skills
 ```
 
-## Hola mundo
+
+## Comandos
+
+```bash
+- `npm run dev` — dev server
+- `npm run build` / `npm start`
+- `npm run lint` — ESLint 10 (flat config `eslint.config.mjs`)
+- No hay test runner configurado.
+```
