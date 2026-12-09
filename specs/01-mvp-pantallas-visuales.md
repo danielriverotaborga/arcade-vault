@@ -1,6 +1,6 @@
 # SPEC 01 — MVP visual de Arcade Vault (todas las pantallas)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** ninguna
 > **Date:** 2026-12-07
 > **Objective:** Portar a Next.js (App Router, Tailwind 4, datos mock en `app/data`) las 5 pantallas de `references/templates/` (biblioteca, detalle, reproductor placeholder, auth, salón de la fama) con nav y footer compartidos, sin implementar ningún juego.
