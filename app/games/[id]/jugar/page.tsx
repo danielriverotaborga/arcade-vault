@@ -12,7 +12,7 @@ export const instant = false;
 
 export default async function PlayPage({
   params,
-}: PageProps<"/juegos/[id]/jugar">) {
+}: PageProps<"/games/[id]/jugar">) {
   const { id } = await params;
   const game = await getGame(id);
   if (!game) notFound();

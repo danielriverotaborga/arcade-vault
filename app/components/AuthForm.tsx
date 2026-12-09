@@ -13,7 +13,7 @@ export default function AuthForm() {
   // Solo visual: sin sesión ni persistencia.
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push("/");
+    router.push("/games");
   };
 
   return (
@@ -85,7 +85,7 @@ export default function AuthForm() {
         <button
           type="button"
           className="btn ghost mt-2.5 w-full"
-          onClick={() => router.push("/")}
+          onClick={() => router.push("/games")}
         >
           JUGAR COMO INVITADO
         </button>
