@@ -19,3 +19,17 @@ export interface ScoreEntry {
   score: number;
   date: string; // "dd/mm/2026"
 }
+
+export interface ActivityEntry {
+  player: string; // "NEONFOX"
+  game: string; // "Caída"
+  score: number; // 184220
+  ago: string; // "hace 2 min"
+  color: NeonColor;
+}
+
+export interface TopPlayer {
+  rank: number; // 1..5
+  player: string;
+  score: number;
+}

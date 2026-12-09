@@ -87,7 +87,7 @@ export default function HallClient({
       </div>
 
       <div className="mt-8 text-center">
-        <Link href="/" className="btn lg">
+        <Link href="/games" className="btn lg">
           VOLVER A LA BIBLIOTECA
         </Link>
       </div>

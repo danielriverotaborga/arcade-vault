@@ -1,7 +1,7 @@
-import LibraryClient from "./components/LibraryClient";
-import { CATS, getGames } from "./data/games";
+import LibraryClient from "../components/LibraryClient";
+import { CATS, getGames } from "../data/games";
 
-export default async function Home() {
+export default async function GamesPage() {
   const games = await getGames();
 
   return (
