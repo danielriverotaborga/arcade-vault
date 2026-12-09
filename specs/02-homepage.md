@@ -1,6 +1,6 @@
 # SPEC 02 — Homepage (landing) de Arcade Vault
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-09
 > **Objective:** Portar a Next.js el Home de `references/templates/home-about/` como landing en `/`, moviendo la Biblioteca a `/games` y agregando un link "Acerca de" a una página `/about` placeholder.
