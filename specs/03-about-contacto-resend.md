@@ -1,6 +1,6 @@
 # SPEC 03 — About + formulario de contacto con Resend
 
-> **Status:** Aceptado
+> **Status:** Implementado
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-09
 > **Objective:** Portar a Next.js la página About de `references/templates/home-about/about.jsx` en `/about` y hacer que su formulario de contacto envíe un correo real al equipo vía Resend usando una Server Action.
