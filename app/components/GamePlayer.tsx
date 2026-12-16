@@ -33,6 +33,29 @@ export default function GamePlayer({ game }: { game: Game }) {
     return () => clearInterval(t);
   }, [isAsteroids, over, paused]);
 
+  // Atajos P/Escape y auto-pausa. Sin efecto tras el fin: Espacio debe reiniciar.
+  useEffect(() => {
+    if (!isAsteroids || over) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== "KeyP" && e.code !== "Escape") return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target instanceof HTMLInputElement) return;
+      setPaused((p) => !p);
+    };
+    const pause = () => setPaused(true);
+    const onVisibility = () => {
+      if (document.hidden) pause();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("blur", pause);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("blur", pause);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [isAsteroids, over]);
+
   const onStats = (stats: AsteroidsStats) => {
     setStats({ score: stats.score, level: stats.level });
     setLives(stats.lives);
@@ -80,7 +103,11 @@ export default function GamePlayer({ game }: { game: Game }) {
           <button
             type="button"
             className="btn yellow"
-            onClick={() => setPaused((p) => !p)}
+            onClick={(e) => {
+              // Sin foco, Espacio dispara en vez de volver a pulsar el botón.
+              e.currentTarget.blur();
+              setPaused((p) => !p);
+            }}
           >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
@@ -109,6 +136,15 @@ export default function GamePlayer({ game }: { game: Game }) {
               <div className="enemy e2"></div>
               <div className="enemy e3"></div>
               <div className="player-ship"></div>
+            </div>
+          )}
+          {isAsteroids && (
+            <div className="hidden pointer-coarse:block">
+              <div className="crt-content z-6 bg-black/75">
+                <div className="pixel neon-yellow text-[16px]">
+                  REQUIERE TECLADO
+                </div>
+              </div>
             </div>
           )}
           {paused && (
