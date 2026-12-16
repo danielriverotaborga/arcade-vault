@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Game } from "@/app/data/types";
+import AsteroidsCanvas from "@/app/components/AsteroidsCanvas";
+import type { AsteroidsStats } from "@/app/lib/games/asteroids/engine";
 
 export default function GamePlayer({ game }: { game: Game }) {
   const [{ score, level }, setStats] = useState({ score: 0, level: 1 });
@@ -11,10 +13,14 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [name, setName] = useState("INVITADO");
   const [saved, setSaved] = useState(false);
+  // Único juego real por ahora; el resto usa la simulación.
+  const isAsteroids = game.id === "asteroids";
+  const [runKey, setRunKey] = useState(0); // remonta el canvas
+  const [endSignal, setEndSignal] = useState(0); // botón FIN
 
   // Math.random solo dentro del intervalo (nunca en render) → sin hydration mismatch.
   useEffect(() => {
-    if (over || paused) return;
+    if (isAsteroids || over || paused) return;
     const t = setInterval(() => {
       const inc = Math.floor(10 + Math.random() * 90);
       setStats((s) => {
@@ -25,15 +31,28 @@ export default function GamePlayer({ game }: { game: Game }) {
       });
     }, 220);
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [isAsteroids, over, paused]);
 
-  const endGame = () => setOver(true);
+  const onStats = (stats: AsteroidsStats) => {
+    setStats({ score: stats.score, level: stats.level });
+    setLives(stats.lives);
+    setOver(stats.over);
+    // Reinicio con Espacio: la nueva partida se puede volver a guardar.
+    if (!stats.over) setSaved(false);
+  };
+
+  const endGame = () => {
+    setOver(true);
+    setPaused(false);
+    if (isAsteroids) setEndSignal((n) => n + 1);
+  };
   const restart = () => {
     setStats({ score: 0, level: 1 });
     setLives(3);
     setPaused(false);
     setOver(false);
     setSaved(false);
+    setRunKey((k) => k + 1);
   };
 
   return (
@@ -76,13 +95,22 @@ export default function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {isAsteroids ? (
+            <AsteroidsCanvas
+              key={runKey}
+              paused={paused}
+              onStats={onStats}
+              endSignal={endSignal}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div className="crt-content z-5 bg-black/60">
               <div>
