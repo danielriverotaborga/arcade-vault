@@ -89,6 +89,17 @@ const GAMES: Game[] = [
     best: 24,
     plays: "4.2K",
   },
+  {
+    id: "asteroids",
+    title: "ASTEROIDS",
+    short: "Rota, propulsa y parte rocas a tiros.",
+    long: "Tu nave vectorial deriva por un espacio sin bordes: sales por un lado y vuelves por el otro. Cada roca se parte en dos más pequeñas y veloces. Limpia el campo para subir de nivel y atrapa el 3x para disparar en triple.",
+    cat: "SHOOTER",
+    cover: "cover-asteroids",
+    color: "cyan",
+    best: 12840,
+    plays: "0.9K",
+  },
 ];
 
 export const CATS: ("TODOS" | Category)[] = [
