@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Game } from "@/app/data/types";
+import AsteroidsCanvas from "@/app/components/AsteroidsCanvas";
+import type { AsteroidsStats } from "@/app/lib/games/asteroids/engine";
 
 export default function GamePlayer({ game }: { game: Game }) {
   const [{ score, level }, setStats] = useState({ score: 0, level: 1 });
@@ -11,10 +13,14 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [name, setName] = useState("INVITADO");
   const [saved, setSaved] = useState(false);
+  // Único juego real por ahora; el resto usa la simulación.
+  const isAsteroids = game.id === "asteroids";
+  const [runKey, setRunKey] = useState(0); // remonta el canvas
+  const [endSignal, setEndSignal] = useState(0); // botón FIN
 
   // Math.random solo dentro del intervalo (nunca en render) → sin hydration mismatch.
   useEffect(() => {
-    if (over || paused) return;
+    if (isAsteroids || over || paused) return;
     const t = setInterval(() => {
       const inc = Math.floor(10 + Math.random() * 90);
       setStats((s) => {
@@ -25,15 +31,51 @@ export default function GamePlayer({ game }: { game: Game }) {
       });
     }, 220);
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [isAsteroids, over, paused]);
 
-  const endGame = () => setOver(true);
+  // Atajos P/Escape y auto-pausa. Sin efecto tras el fin: Espacio debe reiniciar.
+  useEffect(() => {
+    if (!isAsteroids || over) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== "KeyP" && e.code !== "Escape") return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target instanceof HTMLInputElement) return;
+      setPaused((p) => !p);
+    };
+    const pause = () => setPaused(true);
+    const onVisibility = () => {
+      if (document.hidden) pause();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("blur", pause);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("blur", pause);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [isAsteroids, over]);
+
+  const onStats = (stats: AsteroidsStats) => {
+    setStats({ score: stats.score, level: stats.level });
+    setLives(stats.lives);
+    setOver(stats.over);
+    // Reinicio con Espacio: la nueva partida se puede volver a guardar.
+    if (!stats.over) setSaved(false);
+  };
+
+  const endGame = () => {
+    setOver(true);
+    setPaused(false);
+    if (isAsteroids) setEndSignal((n) => n + 1);
+  };
   const restart = () => {
     setStats({ score: 0, level: 1 });
     setLives(3);
     setPaused(false);
     setOver(false);
     setSaved(false);
+    setRunKey((k) => k + 1);
   };
 
   return (
@@ -61,7 +103,11 @@ export default function GamePlayer({ game }: { game: Game }) {
           <button
             type="button"
             className="btn yellow"
-            onClick={() => setPaused((p) => !p)}
+            onClick={(e) => {
+              // Sin foco, Espacio dispara en vez de volver a pulsar el botón.
+              e.currentTarget.blur();
+              setPaused((p) => !p);
+            }}
           >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
@@ -76,13 +122,31 @@ export default function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+          {isAsteroids ? (
+            <AsteroidsCanvas
+              key={runKey}
+              paused={paused}
+              onStats={onStats}
+              endSignal={endSignal}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
+          {isAsteroids && (
+            <div className="hidden pointer-coarse:block">
+              <div className="crt-content z-6 bg-black/75">
+                <div className="pixel neon-yellow text-[16px]">
+                  REQUIERE TECLADO
+                </div>
+              </div>
+            </div>
+          )}
           {paused && (
             <div className="crt-content z-5 bg-black/60">
               <div>
