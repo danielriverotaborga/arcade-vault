@@ -11,6 +11,7 @@ export interface Game {
   color: NeonColor;
   best: number;
   plays: string; // "12.4K"
+  playable: boolean; // tiene motor en app/lib/games/registry.ts
 }
 
 export interface ScoreEntry {

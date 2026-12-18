@@ -3,13 +3,18 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Game } from "@/app/data/types";
-import AsteroidsCanvas from "@/app/components/AsteroidsCanvas";
+import GameCanvas from "@/app/components/GameCanvas";
 import { saveScore } from "@/app/games/actions";
-import type { AsteroidsStats } from "@/app/lib/games/asteroids/engine";
+import { games } from "@/app/lib/games/registry";
+import type { GameStats } from "@/app/lib/games/types";
 
 export default function GamePlayer({ game }: { game: Game }) {
   const [{ score, level }, setStats] = useState({ score: 0, level: 1 });
-  const [lives, setLives] = useState(3);
+  // Placeholders simulan 3 vidas; en juegos reales el motor informa las suyas.
+  const def = game.playable ? games[game.id] : undefined;
+  const playable = !!def;
+  const initialLives = playable ? null : 3;
+  const [lives, setLives] = useState<number | null>(initialLives);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [name, setName] = useState("INVITADO");
@@ -17,14 +22,12 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [error, setError] = useState<string | null>(null);
   const runRef = useRef(0); // partida actual
   const savingRef = useRef(-1); // partida con guardado enviado (anti doble clic)
-  // Único juego real por ahora; el resto usa la simulación.
-  const isAsteroids = game.id === "asteroids";
   const [runKey, setRunKey] = useState(0); // remonta el canvas
   const [endSignal, setEndSignal] = useState(0); // botón FIN
 
   // Math.random solo dentro del intervalo (nunca en render) → sin hydration mismatch.
   useEffect(() => {
-    if (isAsteroids || over || paused) return;
+    if (playable || over || paused) return;
     const t = setInterval(() => {
       const inc = Math.floor(10 + Math.random() * 90);
       setStats((s) => {
@@ -35,11 +38,11 @@ export default function GamePlayer({ game }: { game: Game }) {
       });
     }, 220);
     return () => clearInterval(t);
-  }, [isAsteroids, over, paused]);
+  }, [playable, over, paused]);
 
   // Atajos P/Escape y auto-pausa. Sin efecto tras el fin: Espacio debe reiniciar.
   useEffect(() => {
-    if (!isAsteroids || over) return;
+    if (!playable || over) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.code !== "KeyP" && e.code !== "Escape") return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -58,9 +61,9 @@ export default function GamePlayer({ game }: { game: Game }) {
       window.removeEventListener("blur", pause);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [isAsteroids, over]);
+  }, [playable, over]);
 
-  const onStats = (stats: AsteroidsStats) => {
+  const onStats = (stats: GameStats) => {
     setStats({ score: stats.score, level: stats.level });
     setLives(stats.lives);
     setOver(stats.over);
@@ -99,11 +102,11 @@ export default function GamePlayer({ game }: { game: Game }) {
   const endGame = () => {
     setOver(true);
     setPaused(false);
-    if (isAsteroids) setEndSignal((n) => n + 1);
+    if (playable) setEndSignal((n) => n + 1);
   };
   const restart = () => {
     setStats({ score: 0, level: 1 });
-    setLives(3);
+    setLives(initialLives);
     setPaused(false);
     setOver(false);
     resetSave();
@@ -124,7 +127,7 @@ export default function GamePlayer({ game }: { game: Game }) {
           </div>
           <div className="hud-stat lives">
             <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            <div className="v">{"♥ ".repeat(lives ?? 0).trim() || "—"}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
@@ -154,9 +157,10 @@ export default function GamePlayer({ game }: { game: Game }) {
 
       <div className="crt">
         <div className="crt-screen">
-          {isAsteroids ? (
-            <AsteroidsCanvas
+          {def ? (
+            <GameCanvas
               key={runKey}
+              def={def}
               paused={paused}
               onStats={onStats}
               endSignal={endSignal}
@@ -170,7 +174,7 @@ export default function GamePlayer({ game }: { game: Game }) {
               <div className="player-ship"></div>
             </div>
           )}
-          {isAsteroids && (
+          {playable && (
             <div className="hidden pointer-coarse:block">
               <div className="crt-content z-6 bg-black/75">
                 <div className="pixel neon-yellow text-[16px]">
@@ -203,7 +207,7 @@ export default function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {isAsteroids &&
+            {playable &&
               (save !== "saved" ? (
                 <form
                   onSubmit={(e) => {

@@ -38,6 +38,7 @@ export async function getGames(): Promise<Game[]> {
     color: g.color as NeonColor,
     best: g.best!,
     plays: formatPlays(g.plays!),
+    playable: g.playable!,
   }));
 }
 
