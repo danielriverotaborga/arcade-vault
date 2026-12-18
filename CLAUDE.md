@@ -57,3 +57,5 @@ Cada spec nueva: `specs/NN-nombre.md`; commit por paso (`spec-NN-step-MM`).
 ## Skills
 
 Usa siempre /frontend-design para diseñar la interfaz de usuario.
+
+`/add-game <carpeta>` (`.claude/skills/add-game/`): analiza un juego de `references/started-games/` y genera la spec para integrarlo (catálogo Supabase, leaderboard, HUD/pausa/modal). Luego `/spec-impl`.
