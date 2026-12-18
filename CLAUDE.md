@@ -14,6 +14,7 @@ Arcade Vault: plataforma para jugar online y competir por puntos. Estética arca
 4. `04-supabase-base` — clientes Supabase + auth.
 5. `05-juego-asteroids` — juego jugable en canvas.
 6. `06-leaderboard-y-tabla-juegos` — catálogo y scores en Supabase (implementado).
+7. `07-juego-tetris` — segundo juego jugable (`tetris`) y registro genérico de juegos.
 
 Cada spec nueva: `specs/NN-nombre.md`; commit por paso (`spec-NN-step-MM`).
 
@@ -37,10 +38,10 @@ Cada spec nueva: `specs/NN-nombre.md`; commit por paso (`spec-NN-step-MM`).
 ## Estructura
 
 - `app/page.tsx`, `about/`, `auth/`, `games/` (`[id]`, `[id]/jugar`, `actions.ts`), `salon/` — rutas.
-- `app/components/` — UI (Nav, Footer, GameCard, GamePlayer, AsteroidsCanvas, AuthForm, ContactForm, HallClient, LibraryClient…).
+- `app/components/` — UI (Nav, Footer, GameCard, GamePlayer, GameCanvas, AuthForm, ContactForm, HallClient, LibraryClient…).
 - `app/data/` — acceso a datos: `games.ts` (`getGames`/`getGame`, `CATS`), `scores.ts`, `home.ts`, `types.ts`.
 - `app/lib/supabase/` — `client.ts`, `server.ts`, `public.ts`, `proxy.ts`, `database.types.ts` (tipos generados).
-- `app/lib/games/asteroids/engine.ts` — motor del juego.
+- `app/lib/games/` — `types.ts` (`GameEngine`/`GameDefinition`), `registry.ts` (id → definición de juego jugable), `asteroids/engine.ts` y `tetris/engine.ts` (motores).
 - `supabase/migrations/` — esquema versionado (`games`, `scores`, RLS).
 - `references/` — material de referencia (juegos originales, templates JSX); no es código de la app.
 - `demos/` — demos sueltas.
