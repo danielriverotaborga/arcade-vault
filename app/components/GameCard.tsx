@@ -42,7 +42,7 @@ export default function GameCard({ game }: { game: Game }) {
         <div className="row">
           <div className="score-badge">
             <span>MEJOR PUNTUACIÓN</span>
-            <b>{game.best.toLocaleString("es-ES")}</b>
+            <b>{game.best ? game.best.toLocaleString("es-ES") : "—"}</b>
           </div>
           {/* span: evita anidar un botón dentro del enlace de la tarjeta */}
           <span className={"btn " + btnColor}>JUGAR</span>

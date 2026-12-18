@@ -42,7 +42,7 @@ export default async function GameDetailPage({
             <div>
               <div className="l">Mejor global</div>
               <div className="v text-(--magenta) [text-shadow:0_0_6px_rgba(255,0,110,0.5)]">
-                {game.best.toLocaleString("es-ES")}
+                {game.best ? game.best.toLocaleString("es-ES") : "—"}
               </div>
             </div>
             <div>
