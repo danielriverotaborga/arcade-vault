@@ -15,6 +15,24 @@ https://github.com/Klerith/fernando-skills
 npx skills@latest add Klerith/fernando-skills
 ```
 
+## Variables de entorno
+
+Antes de correr el proyecto, crear `.env.local` en la raíz (copiar `.env.example`) con estos valores:
+
+```bash
+# Resend (https://resend.com/api-keys)
+RESEND_API_KEY=
+CONTACT_TO_EMAIL=
+# Remitente de pruebas hasta verificar dominio en Resend
+CONTACT_FROM_EMAIL=
+
+# Supabase
+SUPABASE_DB_PASSWORD=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+```
+
+`.env.local` no se commitea; sin estos valores el formulario de contacto y la conexión a Supabase no funcionan.
 
 ## Comandos
 
