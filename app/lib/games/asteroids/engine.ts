@@ -1,19 +1,5 @@
 // Port de references/started-games/02-asteroids/game.js, sin globals ni listeners.
-export interface AsteroidsStats {
-  score: number;
-  lives: number;
-  level: number;
-  over: boolean;
-}
-export interface AsteroidsEngine {
-  update(dt: number): void; // dt en segundos, máx. 0.05
-  draw(ctx: CanvasRenderingContext2D): void;
-  keyDown(code: string): void; // Espacio en game over reinicia
-  end(): void; // fuerza game over (botón FIN)
-  keyUp(code: string): void;
-  releaseKeys(): void; // evita teclas "pegadas" al pausar
-  getStats(): AsteroidsStats;
-}
+import type { GameEngine } from "../types";
 const W = 800;
 const H = 600;
 // ── Utils ────────────────────────────────────────────────────────────────────
@@ -317,7 +303,7 @@ function drawOverlay(
   ctx.fillText(sub, W / 2, H / 2 + 22);
 }
 // ── Motor ────────────────────────────────────────────────────────────────────
-export function createAsteroidsEngine(): AsteroidsEngine {
+export function createAsteroidsEngine(): GameEngine {
   const keys = new Set<string>();
   const justPressed = new Set<string>();
   let ship = new Ship();
