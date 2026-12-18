@@ -6,6 +6,13 @@ import type { Game, ScoreEntry } from "@/app/data/types";
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
+// Orden visual: plata, oro, bronce.
+const PODIUM = [
+  { place: 2, medal: "silver" },
+  { place: 1, medal: "gold" },
+  { place: 3, medal: "bronze" },
+];
+
 export default function HallClient({
   games,
   scores,
@@ -39,27 +46,30 @@ export default function HallClient({
       </div>
 
       <div className="podium">
-        <div className="podium-slot silver">
-          <div className="rank-num">02</div>
-          <div className="name">{rows[1].name}</div>
-          <div className="score">{fmt(rows[1].score)}</div>
-          <div className="date">{rows[1].date}</div>
-        </div>
-        <div className="podium-slot gold">
-          <div className="pixel text-[9px] tracking-[0.18em] text-(--gold)">
-            CAMPEÓN
-          </div>
-          <div className="rank-num mt-1 text-4xl">01</div>
-          <div className="name">{rows[0].name}</div>
-          <div className="score text-[20px]">{fmt(rows[0].score)}</div>
-          <div className="date">{rows[0].date}</div>
-        </div>
-        <div className="podium-slot bronze">
-          <div className="rank-num">03</div>
-          <div className="name">{rows[2].name}</div>
-          <div className="score">{fmt(rows[2].score)}</div>
-          <div className="date">{rows[2].date}</div>
-        </div>
+        {PODIUM.map(({ place, medal }) => {
+          const r = rows[place - 1];
+          const champion = place === 1;
+          return (
+            <div
+              key={place}
+              className={`podium-slot ${medal}` + (r ? "" : " vacant")}
+            >
+              {champion && (
+                <div className="pixel text-[9px] tracking-[0.18em] text-(--gold)">
+                  CAMPEÓN
+                </div>
+              )}
+              <div className={"rank-num" + (champion ? " mt-1 text-4xl" : "")}>
+                {String(place).padStart(2, "0")}
+              </div>
+              <div className="name">{r?.name ?? "---"}</div>
+              <div className={"score" + (champion ? " text-[20px]" : "")}>
+                {r ? fmt(r.score) : "—"}
+              </div>
+              <div className="date">{r?.date ?? "--/--/----"}</div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="hall-table">
@@ -69,9 +79,12 @@ export default function HallClient({
           <div>PUNTUACIÓN</div>
           <div>FECHA</div>
         </div>
+        {rows.length === 0 && (
+          <div className="lb-empty">SIN PUNTUACIONES</div>
+        )}
         {rows.map((r, i) => (
           <div
-            key={`${tab}-${i}`}
+            key={`${tab}-${r.rank}`}
             className={
               "tr" +
               (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")
