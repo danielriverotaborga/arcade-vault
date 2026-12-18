@@ -767,6 +767,11 @@ a { color: inherit; text-decoration: none; }
 }
 .modal .input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,245,255,0.35); }
 .modal .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.modal .input-row :disabled { opacity: 0.45; cursor: not-allowed; }
+.save-error {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em;
+  color: var(--magenta);
+}
 .toast-saved {
   font-family: var(--pixel);
   font-size: 11px;
@@ -876,6 +881,14 @@ a { color: inherit; text-decoration: none; }
 .podium-slot.gold { border-color: var(--gold); box-shadow: 0 0 22px rgba(255,207,58,0.35); }
 .podium-slot.silver { border-color: var(--silver); }
 .podium-slot.bronze { border-color: var(--bronze); }
+/* puesto sin ocupar: marco discontinuo, sin brillo */
+.podium-slot.vacant { border-style: dashed; box-shadow: none; }
+.podium-slot.vacant :is(.name, .score, .date) { color: var(--ink-faint); text-shadow: none; }
+.lb-empty {
+  padding: 36px 16px; text-align: center;
+  font-family: var(--pixel); font-size: 11px; letter-spacing: 0.14em;
+  color: var(--ink-dim);
+}
 .podium-slot .rank-num {
   font-family: var(--pixel); font-size: 28px;
   text-shadow: 0 0 12px currentColor;

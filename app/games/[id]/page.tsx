@@ -42,7 +42,7 @@ export default async function GameDetailPage({
             <div>
               <div className="l">Mejor global</div>
               <div className="v text-(--magenta) [text-shadow:0_0_6px_rgba(255,0,110,0.5)]">
-                {game.best.toLocaleString("es-ES")}
+                {game.best ? game.best.toLocaleString("es-ES") : "—"}
               </div>
             </div>
             <div>
@@ -66,9 +66,12 @@ export default async function GameDetailPage({
       <aside>
         <div className="leaderboard">
           <h3>MEJORES PUNTUACIONES</h3>
+          {scores.length === 0 && (
+            <div className="lb-empty">SIN PUNTUACIONES</div>
+          )}
           {scores.map((r, i) => (
             <div
-              key={r.name}
+              key={r.rank}
               className={
                 "lb-row" +
                 (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")

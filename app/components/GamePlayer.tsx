@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Game } from "@/app/data/types";
 import AsteroidsCanvas from "@/app/components/AsteroidsCanvas";
+import { saveScore } from "@/app/games/actions";
 import type { AsteroidsStats } from "@/app/lib/games/asteroids/engine";
 
 export default function GamePlayer({ game }: { game: Game }) {
@@ -12,7 +13,10 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [name, setName] = useState("INVITADO");
-  const [saved, setSaved] = useState(false);
+  const [save, setSave] = useState<"idle" | "saving" | "saved">("idle");
+  const [error, setError] = useState<string | null>(null);
+  const runRef = useRef(0); // partida actual
+  const savingRef = useRef(-1); // partida con guardado enviado (anti doble clic)
   // Único juego real por ahora; el resto usa la simulación.
   const isAsteroids = game.id === "asteroids";
   const [runKey, setRunKey] = useState(0); // remonta el canvas
@@ -61,7 +65,35 @@ export default function GamePlayer({ game }: { game: Game }) {
     setLives(stats.lives);
     setOver(stats.over);
     // Reinicio con Espacio: la nueva partida se puede volver a guardar.
-    if (!stats.over) setSaved(false);
+    if (!stats.over) resetSave();
+  };
+
+  // Una respuesta que llegue tras reiniciar no debe marcar la partida nueva.
+  const resetSave = () => {
+    runRef.current += 1;
+    setSave("idle");
+    setError(null);
+  };
+
+  const canSave = name.trim().length > 0 && score > 0;
+  const submit = async () => {
+    const run = runRef.current;
+    if (!canSave || savingRef.current === run) return;
+    savingRef.current = run;
+    setSave("saving");
+    setError(null);
+    const result = await saveScore(game.id, name, score).catch(() => ({
+      ok: false as const,
+      error: "Sin conexión. Inténtalo de nuevo.",
+    }));
+    if (runRef.current !== run) return;
+    if (result.ok) {
+      setSave("saved");
+    } else {
+      savingRef.current = -1;
+      setSave("idle");
+      setError(result.error);
+    }
   };
 
   const endGame = () => {
@@ -74,7 +106,7 @@ export default function GamePlayer({ game }: { game: Game }) {
     setLives(3);
     setPaused(false);
     setOver(false);
-    setSaved(false);
+    resetSave();
     setRunKey((k) => k + 1);
   };
 
@@ -171,27 +203,47 @@ export default function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setName(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                />
-                {/* Solo visual: no persiste ni hace requests */}
-                <button
-                  type="button"
-                  className="btn yellow"
-                  onClick={() => setSaved(true)}
+            {isAsteroids &&
+              (save !== "saved" ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submit();
+                  }}
                 >
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
-            ) : (
-              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
-            )}
+                  <div className="input-row">
+                    <input
+                      value={name}
+                      onChange={(e) =>
+                        setName(e.target.value.toUpperCase().slice(0, 10))
+                      }
+                      placeholder="TUS INICIALES"
+                      aria-label="Tus iniciales"
+                      disabled={save === "saving"}
+                    />
+                    <button
+                      type="submit"
+                      className="btn yellow"
+                      disabled={!canSave || save === "saving"}
+                    >
+                      {save === "saving"
+                        ? "GUARDANDO…"
+                        : error
+                          ? "REINTENTAR"
+                          : "GUARDAR PUNTUACIÓN"}
+                    </button>
+                  </div>
+                  {error && (
+                    <div className="save-error" role="alert">
+                      {error}
+                    </div>
+                  )}
+                </form>
+              ) : (
+                <div className="toast-saved" role="status">
+                  ▸ PUNTUACIÓN GUARDADA_
+                </div>
+              ))}
             <div className="actions">
               <button type="button" className="btn" onClick={restart}>
                 JUGAR DE NUEVO
